@@ -36,11 +36,15 @@ function crearEstadoInicialVacio(empId: string, usuario: PerfilUsuario | null): 
 /**
  * Busca si el usuario ya tiene un emprendimiento en Supabase; si no tiene,
  * le crea uno nuevo asociado a su cuenta para que su diagnóstico arranque limpio.
+ * Siempre devuelve un id numérico como string (entero positivo).
  */
 async function resolverEmprendimientoId(usuario: PerfilUsuario | null): Promise<string> {
   if (!usuario) return CONFIG.EMPRENDIMIENTO_ID;
 
-  if (isSupabaseConfigured && supabase && usuario.id) {
+  // Solo consultar Supabase si el usuario tiene un UUID real (no el id del modo demo)
+  const esUuidReal = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usuario.id ?? '');
+
+  if (isSupabaseConfigured && supabase && esUuidReal) {
     try {
       // 1. Buscar si ya existe un emprendimiento asignado a este emprendedor
       const { data: existente } = await supabase
@@ -55,15 +59,14 @@ async function resolverEmprendimientoId(usuario: PerfilUsuario | null): Promise<
         return String(existente.id);
       }
 
-      // 2. Si no tiene, registrar un nuevo emprendimiento para este usuario
+      // 2. Si no tiene, registrar un nuevo emprendimiento con solo las columnas que existen
       const nombreInicial = `Emprendimiento de ${usuario.nombreCompleto?.split(' ')[0] || 'Emprendedor'}`;
       const { data: nuevo, error: errInsert } = await supabase
         .from('emprendimientos')
         .insert({
           emprendedor_id: usuario.id,
           nombre: nombreInicial,
-          fase_actual: 'fase_0',
-          estado_revision: 'En diagnóstico',
+          // 'etapa' usa su valor por defecto en Supabase; no incluir columnas inexistentes
         })
         .select('id')
         .maybeSingle();
@@ -79,8 +82,8 @@ async function resolverEmprendimientoId(usuario: PerfilUsuario | null): Promise<
     }
   }
 
-  // Fallback si no está Supabase
-  return usuario.id || CONFIG.EMPRENDIMIENTO_ID;
+  // Fallback seguro: siempre un entero, nunca un UUID
+  return CONFIG.EMPRENDIMIENTO_ID;
 }
 
 interface EmprendimientoContextValue {
@@ -104,6 +107,32 @@ interface EmprendimientoContextValue {
 
 const EmprendimientoContext = createContext<EmprendimientoContextValue | null>(null);
 
+/**
+ * Aplica el baseline de la sesión a un estado recibido del webhook:
+ * elimina los dolores y etiquetas que ya existían en Supabase ANTES de que
+ * el usuario empezara a chatear en esta sesión. Así solo se muestran los
+ * resultados detectados en la conversación actual.
+ */
+function aplicarBaseline(
+  estado: EstadoEmprendimiento,
+  empId: string
+): EstadoEmprendimiento {
+  const raw = sessionStorage.getItem(`chat_baseline_${empId}`);
+  if (!raw) return estado; // sin baseline → no filtrar (p.ej. en recarga)
+  try {
+    const baseline: { dolorIds: string[]; etiquetas: string[] } = JSON.parse(raw);
+    const baselineDolorIds = new Set(baseline.dolorIds);
+    const baselineEtiquetas = new Set(baseline.etiquetas);
+    return {
+      ...estado,
+      dolores: estado.dolores.filter((d) => !baselineDolorIds.has(d.id)),
+      etiquetas: estado.etiquetas.filter((e) => !baselineEtiquetas.has(e)),
+    };
+  } catch {
+    return estado;
+  }
+}
+
 export const EmprendimientoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { usuario } = useAuth();
   const [estado, setEstado] = useState<EstadoEmprendimiento | null>(null);
@@ -117,18 +146,53 @@ export const EmprendimientoProvider: React.FC<{ children: React.ReactNode }> = (
     setErrorGlobal(null);
     try {
       const empId = await resolverEmprendimientoId(usuario);
-      const resp = await service.obtenerEstado(empId);
+
+      // Validar que empId sea un entero antes de llamar al servicio
+      const esEntero = /^\d+$/.test(empId);
+      const idSeguro = esEntero ? empId : CONFIG.EMPRENDIMIENTO_ID;
+      if (!esEntero) {
+        console.warn('[EmprendimientoContext] empId no es un entero, usando EMPRENDIMIENTO_ID por defecto:', empId);
+      }
+
+      // Si no hay sesión activa (nueva apertura del navegador, no recarga),
+      // arrancar con estado vacío: chat y ranking se muestran limpios.
+      // Los datos de Supabase se recuperan al retomar la conversación.
+      const claveSession = `chat_sesion_${idSeguro}`;
+      const haySessionActiva = sessionStorage.getItem(claveSession) !== null;
+
+      if (!haySessionActiva) {
+        // Nueva sesión: mostrar estado vacío aunque Supabase tenga datos.
+        // Capturar silenciosamente el baseline (dolores/etiquetas ya existentes)
+        // para poder filtrarlos en los refrescos posteriores de esta sesión.
+        setEstado(crearEstadoInicialVacio(idSeguro, usuario));
+        setCargando(false);
+        service.obtenerEstado(idSeguro).then((resp) => {
+          if (resp.exito && resp.datos) {
+            const baseline = {
+              dolorIds: resp.datos.dolores.map((d) => d.id),
+              etiquetas: resp.datos.etiquetas,
+            };
+            sessionStorage.setItem(`chat_baseline_${idSeguro}`, JSON.stringify(baseline));
+          } else {
+            sessionStorage.setItem(`chat_baseline_${idSeguro}`, JSON.stringify({ dolorIds: [], etiquetas: [] }));
+          }
+        });
+        return;
+      }
+
+      // Hay sesión activa (recarga de página): cargar datos reales del webhook
+      const resp = await service.obtenerEstado(idSeguro);
 
       if (resp.exito && resp.datos) {
-        // Si el webhook devolvió datos existentes para este ID
         setEstado(resp.datos);
       } else {
-        // Si es un emprendimiento nuevo o el webhook no tiene dolores aún, arrancar 100% limpio
-        setEstado(crearEstadoInicialVacio(empId, usuario));
+        if (resp.error) {
+          setErrorGlobal(resp.error);
+        }
+        setEstado(crearEstadoInicialVacio(idSeguro, usuario));
       }
     } catch {
-      const fallbackId = usuario?.id || CONFIG.EMPRENDIMIENTO_ID;
-      setEstado(crearEstadoInicialVacio(fallbackId, usuario));
+      setEstado(crearEstadoInicialVacio(CONFIG.EMPRENDIMIENTO_ID, usuario));
     } finally {
       setCargando(false);
     }
@@ -138,29 +202,76 @@ export const EmprendimientoProvider: React.FC<{ children: React.ReactNode }> = (
     cargarEstadoInicial();
   }, [cargarEstadoInicial]);
 
-  // Recuperar historial del chat para este emprendimiento al cargar
+  // Recuperar historial del chat al cargar:
+  // 1. Primero buscar en sessionStorage (recarga de página dentro de la misma sesión)
+  // 2. Si no hay, buscar en localStorage el contexto guardado al cerrar sesión
   useEffect(() => {
     if (!estado?.id) return;
-    const clave = `chat_historial_${estado.id}`;
-    const guardados = localStorage.getItem(clave);
-    if (guardados) {
+    const claveSession = `chat_sesion_${estado.id}`;
+    const claveContexto = `chat_contexto_${estado.id}`;
+
+    const enSession = sessionStorage.getItem(claveSession);
+    if (enSession) {
       try {
-        const parsed = JSON.parse(guardados);
+        const parsed = JSON.parse(enSession);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setMensajesChat(parsed);
+          return;
         }
       } catch (e) {
-        console.warn('Error leyendo historial de chat:', e);
+        console.warn('Error leyendo historial de sesión:', e);
+      }
+    }
+
+    // Sin datos en sessionStorage: buscar contexto guardado al hacer logout
+    const contextoGuardado = localStorage.getItem(claveContexto);
+    if (contextoGuardado) {
+      try {
+        const parsed = JSON.parse(contextoGuardado);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMensajesChat(parsed);
+          // Mover a sessionStorage para que esta sesión lo gestione
+          sessionStorage.setItem(claveSession, contextoGuardado);
+          // Restaurar también el ranking de dolores/etiquetas desde el webhook
+          service.obtenerEstado(estado.id).then((resp) => {
+            if (resp.exito && resp.datos) {
+              setEstado(resp.datos);
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('Error leyendo contexto de sesión anterior:', e);
       }
     }
   }, [estado?.id]);
 
-  // Guardar mensajes automáticamente en localStorage cada vez que se envía o recibe uno
+  // Guardar mensajes en sessionStorage en cada cambio
+  // (se borra automáticamente al cerrar la pestaña; sobrevive recargas)
   useEffect(() => {
     if (!estado?.id || mensajesChat.length === 0) return;
-    const clave = `chat_historial_${estado.id}`;
-    localStorage.setItem(clave, JSON.stringify(mensajesChat));
+    const claveSession = `chat_sesion_${estado.id}`;
+    sessionStorage.setItem(claveSession, JSON.stringify(mensajesChat));
   }, [mensajesChat, estado?.id]);
+
+  // Al cerrar sesión (usuario pasa de tener valor a null): guardar contexto en localStorage
+  // para que esté disponible al volver a iniciar sesión
+  const prevUsuarioIdRef = React.useRef<string | null>(null);
+  useEffect(() => {
+    const prevId = prevUsuarioIdRef.current;
+    const currId = usuario?.id ?? null;
+
+    if (prevId !== null && currId === null && estado?.id && mensajesChat.length > 0) {
+      // El usuario acaba de cerrar sesión — persistir contexto
+      const claveContexto = `chat_contexto_${estado.id}`;
+      try {
+        localStorage.setItem(claveContexto, JSON.stringify(mensajesChat));
+      } catch (e) {
+        console.warn('Error guardando contexto de chat al cerrar sesión:', e);
+      }
+    }
+
+    prevUsuarioIdRef.current = currId;
+  }, [usuario, estado?.id, mensajesChat]);
 
   // Polling para estado del aviso al mentor
   useEffect(() => {
@@ -202,11 +313,22 @@ export const EmprendimientoProvider: React.FC<{ children: React.ReactNode }> = (
         const resp = await service.enviarMensajeChat(texto, estado.id);
         if (resp.exito && resp.datos) {
           setMensajesChat((prev) => [...prev, resp.datos!.respuestaAsistente]);
-          // Refrescar estado para reflejar posibles dolores detectados por el agente
+          // Refresco inmediato: captura dolores detectados al instante (filtrados por baseline)
           const estadoActualizado = await service.obtenerEstado(estado.id);
           if (estadoActualizado.exito && estadoActualizado.datos) {
-            setEstado(estadoActualizado.datos);
+            setEstado(aplicarBaseline(estadoActualizado.datos, estado.id));
           }
+          // Refrescos diferidos: el subflujo de clasificación de dolores corre en segundo plano
+          // y puede tardar varios segundos en guardar en Supabase
+          const idParaRefrescar = estado.id;
+          setTimeout(async () => {
+            const r = await service.obtenerEstado(idParaRefrescar);
+            if (r.exito && r.datos) setEstado(aplicarBaseline(r.datos, idParaRefrescar));
+          }, 5000);
+          setTimeout(async () => {
+            const r = await service.obtenerEstado(idParaRefrescar);
+            if (r.exito && r.datos) setEstado(aplicarBaseline(r.datos, idParaRefrescar));
+          }, 12000);
           return true;
         } else if (resp.error) {
           setErrorGlobal(resp.error);
