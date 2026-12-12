@@ -8,12 +8,12 @@ import type {
 } from '../types/mentor';
 
 const ETAPAS_LABEL: Record<string, string> = {
-  contextualizacion: 'Fase 0 - Diagnóstico en curso',
-  resumen_por_confirmar: 'Fase 0 - Resumen por confirmar',
-  resumen_confirmado: 'Fase 0 - Resumen confirmado',
-  aei: 'Fase AEI',
-  mvp: 'Fase MVP',
-  apm: 'Fase APM',
+  contextualizacion: 'Contextualización',
+  resumen_por_confirmar: 'Resumen por confirmar',
+  resumen_confirmado: 'Resumen confirmado',
+  aei: 'AEI',
+  mvp: 'MVP',
+  apm: 'APM',
 };
 
 function normalizarNivel(nivel: unknown, score: number): NivelScore {
@@ -37,6 +37,7 @@ function mapearDolorMentor(d: any): DolorRankingMentor {
     nivel: normalizarNivel(d.nivel, score),
     citaChat: String(d.citaChat ?? d.cita ?? 'Sin cita registrada'),
     chatMessageId: d.chatMessageId ? String(d.chatMessageId) : undefined,
+    confianza: d.confianza ? String(d.confianza) : undefined,
   };
 }
 
@@ -59,16 +60,14 @@ function mapearEmprendimientoMentor(raw: any): EmprendimientoResumenMentor {
     score: scorePrincipal,
     nivelScore: nivelPrincipal,
     cambiosNota: cambios > 0 ? `Cambios desde tu última revisión: ${cambios}` : '',
-    progresoFase: ETAPAS_LABEL[etapa] ?? `Etapa: ${etapa}`,
-    porcentajeListo: etapa === 'resumen_confirmado' ? 100 : dolores.length > 0 ? 65 : 20,
+    progresoFase: ETAPAS_LABEL[etapa] ?? etapa,
     fichaOperativa: {
       razonSocial: String(raw.nombre ?? `Emprendimiento #${raw.id}`),
-      sector: Array.isArray(raw.etiquetas) && raw.etiquetas.length > 0 ? raw.etiquetas.join(' · ') : 'Por definir',
-      fundador: String(raw.fundador ?? 'Emprendedor'),
-      colaboradores: 0,
-      resumenModelo: principal
+      fundador: String(raw.fundador || 'Sin datos'),
+      creadoEn: raw.creado_en ? String(raw.creado_en) : undefined,
+      resumenModelo: principal && principal.score > 0
         ? `Principal dolor detectado: ${principal.dolor} (Score ${scorePrincipal}).`
-        : 'Aún no hay diagnóstico registrado en el chat.',
+        : '',
     },
     dolores,
   };
@@ -97,23 +96,23 @@ export function calcularExplicabilidad(caso: EmprendimientoResumenMentor | null)
   const principal = caso?.dolores[0];
   if (!principal) {
     return {
-      formula: 'Fórmula oportunidad = imp + máx(imp - sat, 0)',
+      formula: 'imp + máx(imp − sat, 0)',
       dolorPrincipal: 'Sin dolor principal todavía',
       descripcion: 'Cuando el emprendedor converse con el asistente y se detecten dolores, aquí verás el desglose del puntaje.',
       impactoImportancia: '+0.0',
       brechaSatisfaccion: '+0.0',
-      confianzaModelo: 0,
+      confianzaTexto: 'sin datos',
     };
   }
 
   const brecha = Math.max(principal.importancia - principal.satisfaccion, 0);
   return {
-    formula: 'Fórmula oportunidad = imp + máx(imp - sat, 0)',
+    formula: `${principal.importancia} + máx(${principal.importancia} − ${principal.satisfaccion}, 0) = ${principal.score}`,
     dolorPrincipal: principal.dolor,
     descripcion: `El modelo prioriza "${principal.dolor}" por su satisfacción actual (${principal.satisfaccion}/10) frente a una importancia de ${principal.importancia}/10, generando un puntaje de oportunidad de ${principal.score}.`,
-    impactoImportancia: `+${(principal.importancia / 10).toFixed(1)}`,
-    brechaSatisfaccion: `+${(brecha / 10).toFixed(1)}`,
-    confianzaModelo: 90,
+    impactoImportancia: `${principal.importancia}/10`,
+    brechaSatisfaccion: `${brecha} pts`,
+    confianzaTexto: principal.confianza || 'media',
   };
 }
 

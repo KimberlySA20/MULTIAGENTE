@@ -4,7 +4,9 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Login } from './components/Auth/Login';
 import { RutaProtegida } from './components/Auth/RutaProtegida';
 import { VistaEmprendedor } from './pages/VistaEmprendedor';
-import { VistaMentor } from './pages/VistaMentor';
+import { MentorProvider } from './context/MentorContext';
+import { PanelPrincipalMentor } from './pages/mentor/PanelPrincipalMentor';
+import { DetalleEmprendimientoMentor } from './pages/mentor/DetalleEmprendimientoMentor';
 
 const RedireccionInicial: React.FC = () => {
   const { usuario, cargando } = useAuth();
@@ -66,15 +68,28 @@ export const App: React.FC = () => {
             }
           />
 
-          {/* Vista del Mentor (Nueva) */}
+          {/* Vista del Mentor en dos niveles */}
           <Route
             path="/mentor"
             element={
               <RutaProtegida rolEsperado="mentor">
-                <VistaMentor isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+                <MentorProvider>
+                  <PanelPrincipalMentor isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+                </MentorProvider>
               </RutaProtegida>
             }
           />
+          <Route
+            path="/mentor/emprendimiento/:id"
+            element={
+              <RutaProtegida rolEsperado="mentor">
+                <MentorProvider>
+                  <DetalleEmprendimientoMentor isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+                </MentorProvider>
+              </RutaProtegida>
+            }
+          />
+          <Route path="/mentor/*" element={<Navigate to="/mentor" replace />} />
 
           {/* Comodín para URLs no encontradas */}
           <Route path="*" element={<Navigate to="/" replace />} />

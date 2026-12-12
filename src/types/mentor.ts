@@ -9,13 +9,15 @@ export interface DolorRankingMentor {
   nivel: NivelScore;
   citaChat: string;
   chatMessageId?: string;
+  confianza?: string;
 }
 
 export interface FichaOperativa {
   razonSocial: string;
-  sector: string;
+  sector?: string;
   fundador: string;
-  colaboradores: number;
+  colaboradores?: number;
+  creadoEn?: string;
   resumenModelo: string;
 }
 
@@ -28,7 +30,7 @@ export interface EmprendimientoResumenMentor {
   nivelScore: NivelScore;
   cambiosNota?: string;
   progresoFase: string;
-  porcentajeListo: number;
+  porcentajeListo?: number;
   fichaOperativa: FichaOperativa;
   dolores: DolorRankingMentor[];
 }
@@ -39,7 +41,8 @@ export interface ExplicabilidadSHAP {
   descripcion: string;
   impactoImportancia: string;
   brechaSatisfaccion: string;
-  confianzaModelo: number;
+  confianzaModelo?: number;
+  confianzaTexto?: string;
 }
 
 export interface AjusteScoreSugerido {

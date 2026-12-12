@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EmprendimientoResumenMentor } from '../../types/mentor';
-import { SlidersHorizontal, Plus, User } from 'lucide-react';
+import { User, Calendar } from 'lucide-react';
 
 interface PanelListaEmprendimientosProps {
   casos: EmprendimientoResumenMentor[];
@@ -31,12 +31,6 @@ export const PanelListaEmprendimientos: React.FC<PanelListaEmprendimientosProps>
               {casos.length}
             </span>
           </div>
-          <button
-            aria-label="Filtrar emprendimientos"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Lista de Casos */}
@@ -91,25 +85,14 @@ export const PanelListaEmprendimientos: React.FC<PanelListaEmprendimientosProps>
                   </p>
                 )}
 
-                {/* Progreso */}
+                {/* Etapa real */}
                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                   <span>{caso.progresoFase}</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    {caso.porcentajeListo}% listo
-                  </span>
                 </div>
               </div>
             );
           })}
         </div>
-
-        {/* Botón Asignar Caso */}
-        <button
-          className="mt-4 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-semibold hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-slate-50 dark:hover:bg-slate-800/40 flex items-center justify-center gap-2 transition-all"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Asignar nuevo caso a tutela
-        </button>
       </section>
 
       {/* FICHA OPERATIVA */}
@@ -120,7 +103,7 @@ export const PanelListaEmprendimientos: React.FC<PanelListaEmprendimientosProps>
               Ficha Operativa
             </span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              Sector: {casoActivo.fichaOperativa.sector}
+              {casoActivo.progresoFase}
             </span>
           </div>
 
@@ -134,14 +117,26 @@ export const PanelListaEmprendimientos: React.FC<PanelListaEmprendimientosProps>
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <User className="w-3 h-3" />
-                Fundador: {casoActivo.fichaOperativa.fundador} · {casoActivo.fichaOperativa.colaboradores} colaboradores
+                Fundador: {casoActivo.fichaOperativa.fundador || 'Sin datos'}
               </p>
+              {casoActivo.fichaOperativa.creadoEn && (
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1.5 mt-0.5">
+                  <Calendar className="w-3 h-3" />
+                  Creado: {new Date(casoActivo.fichaOperativa.creadoEn).toLocaleDateString('es-CR', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </p>
+              )}
             </div>
           </div>
 
-          <blockquote className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 italic leading-relaxed">
-            {casoActivo.fichaOperativa.resumenModelo}
-          </blockquote>
+          {casoActivo.fichaOperativa.resumenModelo && (
+            <blockquote className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 italic leading-relaxed">
+              {casoActivo.fichaOperativa.resumenModelo}
+            </blockquote>
+          )}
         </section>
       )}
 

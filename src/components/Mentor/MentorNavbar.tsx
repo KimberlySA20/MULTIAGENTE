@@ -1,18 +1,15 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Sparkles, Sun, Moon, LogOut } from 'lucide-react';
-import { NotificacionesDropdown, type ItemNotificacion } from '../Common/NotificacionesDropdown';
 
 interface MentorNavbarProps {
   isDarkMode: boolean;
   toggleDarkMode: () => void;
-  notificaciones?: ItemNotificacion[];
 }
 
 export const MentorNavbar: React.FC<MentorNavbarProps> = ({
   isDarkMode,
   toggleDarkMode,
-  notificaciones = [],
 }) => {
   const { usuario, cerrarSesion } = useAuth();
 
@@ -53,9 +50,6 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({
           >
             {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
           </button>
-
-          {/* Notificaciones */}
-          <NotificacionesDropdown items={notificaciones} />
 
           {/* Avatar y Cerrar sesión */}
           <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">

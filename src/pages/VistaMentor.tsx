@@ -8,7 +8,7 @@ import { ModuloRackAjusteScore } from '../components/Mentor/ModuloRackAjusteScor
 import { ModuloRackDecisionMentor } from '../components/Mentor/ModuloRackDecisionMentor';
 import { ModalVerChat } from '../components/Mentor/ModalVerChat';
 import type { EmprendimientoResumenMentor, DolorRankingMentor } from '../types/mentor';
-import { Cpu, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
   obtenerVistaMentor,
@@ -52,15 +52,6 @@ export const VistaMentor: React.FC<VistaMentorProps> = ({ isDarkMode, toggleDark
 
   const casoActivo = casos.find((c) => c.id === casoSeleccionadoId) || casos[0] || null;
   const explicabilidad = calcularExplicabilidad(casoActivo);
-
-  const notificacionesMentor = casos
-    .filter((c) => c.cambiosNota || c.estadoBadge === 'Listo para revisión')
-    .map((c) => ({
-      id: `notif-mentor-${c.id}`,
-      titulo: c.nombre,
-      detalle: c.cambiosNota || 'Resumen confirmado, listo para tu revisión.',
-      tipo: (c.estadoBadge === 'Listo para revisión' ? 'exito' : 'info') as 'info' | 'exito',
-    }));
 
   const mentorIdUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usuario?.id ?? '')
@@ -122,7 +113,6 @@ export const VistaMentor: React.FC<VistaMentorProps> = ({ isDarkMode, toggleDark
       <MentorNavbar
         isDarkMode={isDarkMode}
         toggleDarkMode={toggleDarkMode}
-        notificaciones={notificacionesMentor}
       />
 
       {/* Contenedor con Sidebar + Contenido */}
@@ -148,23 +138,6 @@ export const VistaMentor: React.FC<VistaMentorProps> = ({ isDarkMode, toggleDark
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Panel de Validación & Ranking de Dolores
               </h1>
-            </div>
-
-            {/* Badges de Algoritmo y Sync */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-medium border border-slate-200 dark:border-slate-700">
-                <Cpu className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                IA Algoritmo: <span className="font-semibold">NLP-SHAP v2.4</span>
-              </span>
-              <button
-                type="button"
-                onClick={cargarCasos}
-                disabled={cargando}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium border border-slate-200 dark:border-slate-700 transition-colors disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3 h-3 ${cargando ? 'animate-spin' : ''}`} />
-                {cargando ? 'Sincronizando...' : 'Actualizar datos'}
-              </button>
             </div>
           </div>
 

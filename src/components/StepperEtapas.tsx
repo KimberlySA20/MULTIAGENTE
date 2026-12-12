@@ -1,7 +1,8 @@
 import React from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, LogOut } from 'lucide-react';
 import { NotificacionesDropdown, type ItemNotificacion } from './Common/NotificacionesDropdown';
 import { useEmprendimiento } from '../context/EmprendimientoContext';
+import { useAuth } from '../context/AuthContext';
 
 interface StepperEtapasProps {
   isDarkMode: boolean;
@@ -10,6 +11,7 @@ interface StepperEtapasProps {
 
 export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggleDarkMode }) => {
   const { estado } = useEmprendimiento();
+  const { usuario, cerrarSesion } = useAuth();
 
   const notificaciones: ItemNotificacion[] = [];
   if (estado?.notaMentor) {
@@ -116,6 +118,19 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
               />
             </svg>
           </div>
+
+          {usuario && (
+            <button
+              type="button"
+              onClick={cerrarSesion}
+              title={`Cerrar sesión (${usuario.nombreCompleto})`}
+              aria-label="Cerrar sesión"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Salir</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

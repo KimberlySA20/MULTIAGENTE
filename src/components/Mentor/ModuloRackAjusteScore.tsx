@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { DolorRankingMentor } from '../../types/mentor';
 import { Send, Eye, CheckCircle2 } from 'lucide-react';
 
@@ -12,11 +12,20 @@ export const ModuloRackAjusteScore: React.FC<ModuloRackAjusteScoreProps> = ({
   onEnviarSugerencia,
 }) => {
   const [dolorSeleccionado, setDolorSeleccionado] = useState<string>(dolores[0]?.id || '');
-  const [importancia, setImportancia] = useState<number>(9);
-  const [satisfaccion, setSatisfaccion] = useState<number>(4);
+  const [importancia, setImportancia] = useState<number>(dolores[0]?.importancia ?? 0);
+  const [satisfaccion, setSatisfaccion] = useState<number>(dolores[0]?.satisfaccion ?? 0);
   const [motivo, setMotivo] = useState<string>('');
   const [enviando, setEnviando] = useState<boolean>(false);
   const [mensajeExito, setMensajeExito] = useState<boolean>(false);
+
+  useEffect(() => {
+    const activo = dolores.find((d) => d.id === dolorSeleccionado) || dolores[0];
+    if (activo) {
+      if (!dolorSeleccionado) setDolorSeleccionado(activo.id);
+      setImportancia(activo.importancia);
+      setSatisfaccion(activo.satisfaccion);
+    }
+  }, [dolorSeleccionado, dolores]);
 
   const caracteresMinimos = 20;
   const motivoValido = motivo.trim().length >= caracteresMinimos;

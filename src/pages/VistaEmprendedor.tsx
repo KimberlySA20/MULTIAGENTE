@@ -8,8 +8,6 @@ import { TarjetaRanking } from '../components/PanelDiagnostico/TarjetaRanking';
 import { TarjetaSugerencia } from '../components/PanelDiagnostico/TarjetaSugerencia';
 import { ToastNotification } from '../components/Common/ToastNotification';
 import { SkeletonCard } from '../components/Common/SkeletonCard';
-import { useAuth } from '../context/AuthContext';
-import { LogOut } from 'lucide-react';
 
 interface VistaEmprendedorProps {
   isDarkMode: boolean;
@@ -18,25 +16,11 @@ interface VistaEmprendedorProps {
 
 const VistaEmprendedorContenido: React.FC<VistaEmprendedorProps> = ({ isDarkMode, toggleDarkMode }) => {
   const { cargando, errorGlobal, limpiarError, reintentar } = useEmprendimiento();
-  const { usuario, cerrarSesion } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors">
       {/* Barra superior con Stepper */}
-      <div className="relative">
-        <StepperEtapas isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
-        {usuario && (
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex justify-end -mt-3 mb-2">
-            <button
-              onClick={cerrarSesion}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Cerrar sesión ({usuario.nombreCompleto})
-            </button>
-          </div>
-        )}
-      </div>
+      <StepperEtapas isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
 
       {/* Banner contextual de estado */}
       <BannerEstadoEmprendimiento />

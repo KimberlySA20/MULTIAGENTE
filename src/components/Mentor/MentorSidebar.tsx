@@ -2,10 +2,6 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
   FileCheck2,
-  GitFork,
-  BarChart3,
-  CalendarCheck2,
-  Briefcase,
   Layers,
   ChevronRight,
 } from 'lucide-react';
@@ -18,12 +14,10 @@ interface MentorSidebarProps {
 export const MentorSidebar: React.FC<MentorSidebarProps> = ({ seccionActiva, setSeccionActiva }) => {
   const { usuario } = useAuth();
 
+  const esDemo = usuario?.id === 'usr-mentor-01';
+
   const navItems = [
     { id: 'diagnostico', nombre: 'Diagnóstico', icono: FileCheck2 },
-    { id: 'hoja_ruta', nombre: 'Hoja de Ruta', icono: GitFork },
-    { id: 'metricas_aei', nombre: 'Métricas & AEI', icono: BarChart3 },
-    { id: 'sesiones', nombre: 'Sesiones de Mentoría', icono: CalendarCheck2 },
-    { id: 'cartera', nombre: 'Cartera PyMEx', icono: Briefcase },
   ];
 
   return (
@@ -37,9 +31,11 @@ export const MentorSidebar: React.FC<MentorSidebarProps> = ({ seccionActiva, set
             Entorno
           </span>
         </div>
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-          DEMO
-        </span>
+        {esDemo && (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            DEMO
+          </span>
+        )}
       </div>
 
       {/* Menú de Navegación */}

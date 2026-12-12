@@ -17,12 +17,12 @@ export const TarjetaExplicabilidad: React.FC<TarjetaExplicabilidadProps> = ({ ex
             <Compass className="w-4 h-4" />
           </div>
           <h4 className="font-bold text-sm text-teal-950 dark:text-teal-200">
-            Explicabilidad (SHAP/LIME)
+            Cálculo del score
           </h4>
         </div>
 
         <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-white dark:bg-slate-800 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 self-start sm:self-auto">
-          {explicabilidad.formula || 'Fórmula oportunidad = imp + (imp - sat)'}
+          {explicabilidad.formula || 'imp + máx(imp − sat, 0)'}
         </span>
       </div>
 
@@ -59,7 +59,7 @@ export const TarjetaExplicabilidad: React.FC<TarjetaExplicabilidadProps> = ({ ex
         {/* Confianza */}
         <div className="flex items-center gap-2 sm:justify-end text-slate-700 dark:text-slate-300 font-semibold text-xs">
           <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-          <span>Confianza del modelo: {explicabilidad.confianzaModelo}%</span>
+          <span>Confianza: <span className="capitalize">{explicabilidad.confianzaTexto || 'media'}</span></span>
         </div>
 
       </div>
