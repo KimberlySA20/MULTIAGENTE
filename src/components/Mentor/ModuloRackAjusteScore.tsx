@@ -81,29 +81,27 @@ export const ModuloRackAjusteScore: React.FC<ModuloRackAjusteScoreProps> = ({
       {/* Formulario */}
       <form onSubmit={handleSubmit} className="space-y-4">
         
-        {/* Fila de Campos Principales */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-          
-          {/* Selector de Dolor */}
-          <div className="sm:col-span-6">
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-              Dolor
-            </label>
-            <select
-              value={dolorSeleccionado}
-              onChange={(e) => setDolorSeleccionado(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-            >
-              {dolores.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.dolor}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Selector de Dolor (ancho completo) */}
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+            Dolor
+          </label>
+          <select
+            value={dolorSeleccionado}
+            onChange={(e) => setDolorSeleccionado(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
+          >
+            {dolores.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.dolor}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          {/* Importancia Sugerida */}
-          <div className="sm:col-span-3">
+        {/* Fila simétrica de Importancia y Satisfacción */}
+        <div className="grid grid-cols-2 gap-3.5">
+          <div>
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
               Importancia sugerida
             </label>
@@ -117,8 +115,7 @@ export const ModuloRackAjusteScore: React.FC<ModuloRackAjusteScoreProps> = ({
             />
           </div>
 
-          {/* Satisfacción Sugerida */}
-          <div className="sm:col-span-3">
+          <div>
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
               Satisfacción sugerida
             </label>

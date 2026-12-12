@@ -68,7 +68,7 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
         </div>
 
         {/* Lado derecho: Rótulo Vista: Emprendedor, toggle sol/luna y botón avatar redondo */}
-        <div className="flex items-center gap-3.5 text-xs sm:text-sm">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3.5 text-xs sm:text-sm">
 
           {/* Rótulo de vista del usuario */}
           <div className="text-slate-500 dark:text-slate-400 text-xs sm:text-[13.5px]">

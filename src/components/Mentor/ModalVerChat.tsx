@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { DolorRankingMentor } from '../../types/mentor';
-import { X, MessageSquare, Bot, User, Quote } from 'lucide-react';
+import { X, Bot } from 'lucide-react';
 
 interface ModalVerChatProps {
   dolor: DolorRankingMentor | null;
@@ -13,9 +13,18 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
   nombreEmprendimiento,
   onCerrar,
 }) => {
+  useEffect(() => {
+    if (!dolor) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCerrar();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [dolor, onCerrar]);
+
   if (!dolor) return null;
 
-  // Mensajes de contexto representativos del caso
+  // Mensajes de contexto representativos del caso (sin modificar)
   const mensajesContexto = [
     {
       emisor: 'asistente',
@@ -39,104 +48,114 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
     },
   ];
 
+  const inicialesEmprendedor = (nombreEmprendimiento || 'EM')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-fade-in">
-      
+    <div
+      onClick={onCerrar}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity animate-fade-in"
+    >
       {/* Tarjeta / Modal */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden transition-colors">
-        
+      <div
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        className="bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-[560px] w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden transition-colors"
+      >
         {/* Cabecera */}
-        <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-950 flex items-center justify-center text-teal-700 dark:text-teal-300">
-              <MessageSquare className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-                Respaldo en el Chat
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {nombreEmprendimiento} · Auditoría de evidencia
-              </p>
-            </div>
+        <div className="px-5 pt-5 pb-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              Evidencia detectada por IA
+            </span>
+            <h3 className="font-bold text-base text-slate-900 dark:text-white leading-snug">
+              Respaldo en el chat — {dolor.dolor}
+            </h3>
           </div>
 
           <button
+            type="button"
             onClick={onCerrar}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Cerrar modal"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Cita Textual Destacada */}
-        <div className="px-5 pt-4">
-          <div className="p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 text-xs">
-            <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-300 font-semibold mb-1">
-              <Quote className="w-3.5 h-3.5" />
-              <span>Evidencia extraída para: "{dolor.dolor}"</span>
-            </div>
-            <p className="italic text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-              {dolor.citaChat}
+        {/* Cuerpo con scroll interno */}
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-xs">
+          {/* Caja de Evidencia (Cita Extraída) */}
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-500/60 dark:border-emerald-500/50">
+            <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/60 mb-2">
+              CITA EXTRAÍDA
+            </span>
+            <p className="italic text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+              "{dolor.citaChat}"
             </p>
+          </div>
+
+          {/* Burbujas de la conversación */}
+          <div className="space-y-4">
+            {mensajesContexto.map((msg, idx) => {
+              const esAsistente = msg.emisor === 'asistente';
+
+              return (
+                <div
+                  key={idx}
+                  className={`flex gap-2.5 ${esAsistente ? 'items-start' : 'items-start flex-row-reverse'}`}
+                >
+                  {esAsistente ? (
+                    <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center shrink-0 text-emerald-700 dark:text-emerald-400 mt-4">
+                      <Bot className="w-3.5 h-3.5" />
+                    </div>
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-emerald-700 dark:bg-emerald-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-4">
+                      {inicialesEmprendedor}
+                    </div>
+                  )}
+
+                  <div className={`max-w-[82%] flex flex-col ${esAsistente ? 'items-start' : 'items-end'}`}>
+                    <div className="flex items-center gap-2 mb-1 text-[10px] text-slate-500 dark:text-slate-400 px-1">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        {esAsistente ? 'Asistente IA' : 'Emprendedor'}
+                      </span>
+                      <span>{msg.hora}</span>
+                    </div>
+
+                    <div
+                      className={`px-3.5 py-2.5 rounded-2xl leading-relaxed border ${
+                        esAsistente
+                          ? 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-xs'
+                          : 'bg-slate-200/80 dark:bg-slate-800 border-slate-300/80 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-tr-xs'
+                      }`}
+                    >
+                      <p>{msg.texto}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Historial de la conversación */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-3.5 text-xs">
-          <span className="block text-center text-[10px] uppercase font-bold tracking-wider text-slate-400">
-            Fragmento de la sesión de diagnóstico
-          </span>
-
-          {mensajesContexto.map((msg, idx) => {
-            const esAsistente = msg.emisor === 'asistente';
-            const contieneCita = msg.texto.includes(dolor.citaChat);
-
-            return (
-              <div
-                key={idx}
-                className={`flex gap-3 ${esAsistente ? 'items-start' : 'items-start flex-row-reverse'}`}
-              >
-                <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white ${
-                    esAsistente ? 'bg-teal-600' : 'bg-slate-700'
-                  }`}
-                >
-                  {esAsistente ? <Bot className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
-                </div>
-
-                <div
-                  className={`max-w-[80%] p-3.5 rounded-2xl leading-relaxed ${
-                    esAsistente
-                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-xs'
-                      : contieneCita
-                      ? 'bg-teal-600 text-white rounded-tr-xs shadow-xs ring-2 ring-teal-400/50'
-                      : 'bg-slate-800 dark:bg-slate-700 text-white rounded-tr-xs'
-                  }`}
-                >
-                  <div className="flex justify-between items-center gap-2 mb-1 text-[10px] opacity-75">
-                    <span className="font-semibold">{esAsistente ? 'Asistente IA' : 'Emprendedor'}</span>
-                    <span>{msg.hora}</span>
-                  </div>
-                  <p>{msg.texto}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Pie con botón de cierre */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex justify-end">
+        <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end">
           <button
+            type="button"
             onClick={onCerrar}
-            className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
           >
-            Cerrar visualizador
+            Cerrar
           </button>
         </div>
-
       </div>
-
     </div>
   );
 };

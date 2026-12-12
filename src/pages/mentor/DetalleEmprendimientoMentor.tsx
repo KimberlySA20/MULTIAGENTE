@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { MentorNavbar } from '../../components/Mentor/MentorNavbar';
 import { MigasMentor } from '../../components/Mentor/MigasMentor';
+import { EncabezadoCasoMentor } from '../../components/Mentor/EncabezadoCasoMentor';
 import { TablaRankingMentor } from '../../components/Mentor/TablaRankingMentor';
 import { TarjetaExplicabilidad } from '../../components/Mentor/TarjetaExplicabilidad';
 import { ModuloRackAjusteScore } from '../../components/Mentor/ModuloRackAjusteScore';
@@ -17,7 +18,6 @@ import {
   enviarAjusteScoreMentor,
   registrarDecisionMentor,
 } from '../../services/mentorService';
-import { User, Calendar, Layers } from 'lucide-react';
 
 interface DetalleEmprendimientoMentorProps {
   isDarkMode: boolean;
@@ -116,60 +116,33 @@ export const DetalleEmprendimientoMentor: React.FC<DetalleEmprendimientoMentorPr
           <>
             <MigasMentor nombreEmprendimiento={casoActivo.nombre} />
 
-            {/* Ficha mínima superior */}
-            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  {casoActivo.nombre}
-                </h1>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5" />
-                    Fundador: {casoActivo.fichaOperativa.fundador || 'Sin datos'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5" />
-                    Etapa: {casoActivo.progresoFase}
-                  </span>
-                  {casoActivo.fichaOperativa.creadoEn && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
-                      Creado:{' '}
-                      {new Date(casoActivo.fichaOperativa.creadoEn).toLocaleDateString('es-CR', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </span>
-                  )}
-                </div>
+            {/* Encabezado a todo el ancho */}
+            <EncabezadoCasoMentor caso={casoActivo} />
+
+            {/* Dos columnas en escritorio (~60% / ~40%); apiladas en móvil */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Columna izquierda (~60%): Ranking + Cálculo del score */}
+              <div className="lg:col-span-7 space-y-6">
+                <TablaRankingMentor
+                  nombreEmprendimiento={casoActivo.nombre}
+                  dolores={casoActivo.dolores}
+                  onAbrirChat={(dolor) => setDolorParaChat(dolor)}
+                />
+
+                <TarjetaExplicabilidad explicabilidad={explicabilidad} />
               </div>
 
-              {casoActivo.fichaOperativa.resumenModelo && (
-                <div className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 max-w-md">
-                  {casoActivo.fichaOperativa.resumenModelo}
-                </div>
-              )}
-            </section>
+              {/* Columna derecha (~40%): Ajuste de score + Decisión del mentor */}
+              <div className="lg:col-span-5 space-y-6">
+                <ModuloRackAjusteScore
+                  dolores={casoActivo.dolores}
+                  onEnviarSugerencia={handleEnviarSugerencia}
+                />
 
-            {/* Contenido principal del caso */}
-            <div className="space-y-6">
-              <TablaRankingMentor
-                nombreEmprendimiento={casoActivo.nombre}
-                dolores={casoActivo.dolores}
-                onAbrirChat={(dolor) => setDolorParaChat(dolor)}
-              />
-
-              <TarjetaExplicabilidad explicabilidad={explicabilidad} />
-
-              <ModuloRackAjusteScore
-                dolores={casoActivo.dolores}
-                onEnviarSugerencia={handleEnviarSugerencia}
-              />
-
-              <ModuloRackDecisionMentor
-                onRegistrarDecision={handleRegistrarDecision}
-              />
+                <ModuloRackDecisionMentor
+                  onRegistrarDecision={handleRegistrarDecision}
+                />
+              </div>
             </div>
           </>
         )}

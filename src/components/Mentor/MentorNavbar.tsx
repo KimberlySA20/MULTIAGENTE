@@ -15,7 +15,7 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1536px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         
         {/* Brand / Logo */}
         <div className="flex items-center gap-3 shrink-0">
@@ -27,7 +27,7 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({
               <span className="font-bold text-[17px] tracking-tight text-slate-900 dark:text-white">
                 PyME Flow
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                 Plataforma Mentor
               </span>
             </div>
@@ -35,7 +35,7 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({
         </div>
 
         {/* Acciones y Perfil */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Badge Auditor */}
           <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
