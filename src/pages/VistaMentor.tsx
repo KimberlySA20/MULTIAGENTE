@@ -53,6 +53,15 @@ export const VistaMentor: React.FC<VistaMentorProps> = ({ isDarkMode, toggleDark
   const casoActivo = casos.find((c) => c.id === casoSeleccionadoId) || casos[0] || null;
   const explicabilidad = calcularExplicabilidad(casoActivo);
 
+  const notificacionesMentor = casos
+    .filter((c) => c.cambiosNota || c.estadoBadge === 'Listo para revisión')
+    .map((c) => ({
+      id: `notif-mentor-${c.id}`,
+      titulo: c.nombre,
+      detalle: c.cambiosNota || 'Resumen confirmado, listo para tu revisión.',
+      tipo: (c.estadoBadge === 'Listo para revisión' ? 'exito' : 'info') as 'info' | 'exito',
+    }));
+
   const mentorIdUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usuario?.id ?? '')
       ? usuario!.id
@@ -109,8 +118,12 @@ export const VistaMentor: React.FC<VistaMentorProps> = ({ isDarkMode, toggleDark
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors">
       
-      {/* Barra Superior con Stepper Metodológico */}
-      <MentorNavbar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+      {/* Barra Superior */}
+      <MentorNavbar
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
+        notificaciones={notificacionesMentor}
+      />
 
       {/* Contenedor con Sidebar + Contenido */}
       <div className="flex-1 max-w-[1536px] w-full mx-auto flex">

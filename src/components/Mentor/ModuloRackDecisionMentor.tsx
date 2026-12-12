@@ -30,9 +30,6 @@ export const ModuloRackDecisionMentor: React.FC<ModuloRackDecisionMentorProps> =
       {/* Cabecera */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2.5">
-          <span className="px-2 py-0.5 rounded-md bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-[11px] uppercase tracking-wider">
-            RACK 4
-          </span>
           <h3 className="font-bold text-base text-slate-900 dark:text-white">
             Comentario y decisión del mentor
           </h3>

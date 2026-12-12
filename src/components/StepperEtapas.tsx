@@ -1,5 +1,7 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
+import { NotificacionesDropdown, type ItemNotificacion } from './Common/NotificacionesDropdown';
+import { useEmprendimiento } from '../context/EmprendimientoContext';
 
 interface StepperEtapasProps {
   isDarkMode: boolean;
@@ -7,6 +9,34 @@ interface StepperEtapasProps {
 }
 
 export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggleDarkMode }) => {
+  const { estado } = useEmprendimiento();
+
+  const notificaciones: ItemNotificacion[] = [];
+  if (estado?.notaMentor) {
+    notificaciones.push({
+      id: `nota-${estado.notaMentor.id}`,
+      titulo: `Mensaje de ${estado.notaMentor.mentorNombre}`,
+      detalle: estado.notaMentor.texto,
+      tipo: 'exito',
+    });
+  }
+  if (estado?.estadoNotificacionMentor === 'confirmada') {
+    notificaciones.push({
+      id: 'aviso-confirmado',
+      titulo: 'Resumen enviado al mentor',
+      detalle: 'Tu mentor ya recibió el aviso para revisar tu diagnóstico.',
+      tipo: 'exito',
+    });
+  }
+  const pendientes = estado?.sugerencias.filter((s) => s.estado === 'pendiente').length ?? 0;
+  if (pendientes > 0) {
+    notificaciones.push({
+      id: 'sugerencias-pendientes',
+      titulo: `${pendientes} sugerencia(s) de la IA`,
+      detalle: 'Revisá las sugerencias pendientes en tu panel de diagnóstico.',
+      tipo: 'info',
+    });
+  }
 
   return (
     <header className="w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
@@ -63,6 +93,9 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
               </>
             )}
           </button>
+
+          {/* Notificaciones */}
+          <NotificacionesDropdown items={notificaciones} />
 
           {/* Avatar circular en tono Secondary #4B7F84 de Executive Precision */}
           <div

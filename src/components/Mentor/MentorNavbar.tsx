@@ -1,13 +1,19 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Sparkles, Sun, Moon, Bell, HelpCircle, LogOut } from 'lucide-react';
+import { Sparkles, Sun, Moon, LogOut } from 'lucide-react';
+import { NotificacionesDropdown, type ItemNotificacion } from '../Common/NotificacionesDropdown';
 
 interface MentorNavbarProps {
   isDarkMode: boolean;
   toggleDarkMode: () => void;
+  notificaciones?: ItemNotificacion[];
 }
 
-export const MentorNavbar: React.FC<MentorNavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
+export const MentorNavbar: React.FC<MentorNavbarProps> = ({
+  isDarkMode,
+  toggleDarkMode,
+  notificaciones = [],
+}) => {
   const { usuario, cerrarSesion } = useAuth();
 
   return (
@@ -31,25 +37,6 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({ isDarkMode, toggleDa
           </div>
         </div>
 
-        {/* Stepper Metodológico central */}
-        <div className="hidden lg:flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px]">
-            Flujo Metodológico:
-          </span>
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500 text-white shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              Fase 0 · Diagnóstico
-            </span>
-            <span className="text-slate-400">›</span>
-            <span className="text-slate-400 dark:text-slate-500">AEI</span>
-            <span className="text-slate-400">›</span>
-            <span className="text-slate-400 dark:text-slate-500">MVP</span>
-            <span className="text-slate-400">›</span>
-            <span className="text-slate-400 dark:text-slate-500">APM</span>
-          </div>
-        </div>
-
         {/* Acciones y Perfil */}
         <div className="flex items-center gap-3">
           {/* Badge Auditor */}
@@ -68,21 +55,7 @@ export const MentorNavbar: React.FC<MentorNavbarProps> = ({ isDarkMode, toggleDa
           </button>
 
           {/* Notificaciones */}
-          <button
-            aria-label="Notificaciones"
-            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors relative"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-teal-500" />
-          </button>
-
-          {/* Ayuda */}
-          <button
-            aria-label="Ayuda metodológica"
-            className="hidden sm:flex p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
+          <NotificacionesDropdown items={notificaciones} />
 
           {/* Avatar y Cerrar sesión */}
           <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
