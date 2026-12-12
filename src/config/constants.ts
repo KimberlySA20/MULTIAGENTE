@@ -27,6 +27,10 @@ export const CONFIG = {
   WEBHOOK_OMITIR_URL: import.meta.env.VITE_WEBHOOK_OMITIR_URL || '',
   // Flujo 4 · Aceptar / descartar sugerencia (aún no configurado)
   WEBHOOK_DECIDIR_SUGERENCIA_URL: import.meta.env.VITE_WEBHOOK_DECIDIR_SUGERENCIA_URL || '',
+  // Flujo 5b · Vista del mentor (lee emprendimientos, dolores y cambios desde Supabase)
+  WEBHOOK_MENTOR_VISTA_URL: import.meta.env.VITE_WEBHOOK_MENTOR_VISTA_URL || '',
+  // Flujo 5c · Decisión del mentor y ajuste de score
+  WEBHOOK_MENTOR_DECISION_URL: import.meta.env.VITE_WEBHOOK_MENTOR_DECISION_URL || '',
   WEBHOOK_TIMEOUT_MS: 60000,
 };
 
