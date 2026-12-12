@@ -36,19 +36,23 @@ export const ResumenCartera: React.FC<ResumenCarteraProps> = ({ casos }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-3 gap-2 md:gap-4">
       {tarjetas.map((t) => {
         const Icono = t.icono;
         return (
           <div
             key={t.titulo}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-xs"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 md:p-4 flex items-center justify-between gap-2 shadow-xs"
           >
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t.titulo}</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{t.valor}</p>
+            <div className="min-w-0">
+              <p className="text-[11px] md:text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                {t.titulo}
+              </p>
+              <p className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                {t.valor}
+              </p>
             </div>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${t.fondo} ${t.color}`}>
+            <div className={`hidden sm:flex w-10 h-10 rounded-xl items-center justify-center shrink-0 ${t.fondo} ${t.color}`}>
               <Icono className="w-5 h-5" />
             </div>
           </div>

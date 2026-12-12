@@ -15,11 +15,16 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
 }) => {
   useEffect(() => {
     if (!dolor) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCerrar();
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [dolor, onCerrar]);
 
   if (!dolor) return null;
@@ -60,12 +65,12 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
       onClick={onCerrar}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity animate-fade-in"
     >
-      {/* Tarjeta / Modal */}
+      {/* Tarjeta / Modal centrado */}
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        className="bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-[560px] w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden transition-colors"
+        className="bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-[560px] w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden transition-colors"
       >
         {/* Cabecera */}
         <div className="px-5 pt-5 pb-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-start justify-between gap-3">
@@ -83,7 +88,7 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar modal"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -121,7 +126,7 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
                     </div>
                   )}
 
-                  <div className={`max-w-[82%] flex flex-col ${esAsistente ? 'items-start' : 'items-end'}`}>
+                  <div className={`max-w-[85%] flex flex-col ${esAsistente ? 'items-start' : 'items-end'}`}>
                     <div className="flex items-center gap-2 mb-1 text-[10px] text-slate-500 dark:text-slate-400 px-1">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
                         {esAsistente ? 'Asistente IA' : 'Emprendedor'}
@@ -130,11 +135,10 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
                     </div>
 
                     <div
-                      className={`px-3.5 py-2.5 rounded-2xl leading-relaxed border ${
-                        esAsistente
-                          ? 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-xs'
-                          : 'bg-slate-200/80 dark:bg-slate-800 border-slate-300/80 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-tr-xs'
-                      }`}
+                      className={`px-3.5 py-2.5 rounded-2xl leading-relaxed border ${esAsistente
+                        ? 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-xs'
+                        : 'bg-slate-200/80 dark:bg-slate-800 border-slate-300/80 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-tr-xs'
+                        }`}
                     >
                       <p>{msg.texto}</p>
                     </div>
@@ -146,11 +150,11 @@ export const ModalVerChat: React.FC<ModalVerChatProps> = ({
         </div>
 
         {/* Pie con botón de cierre */}
-        <div className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end">
+        <div className="px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] md:pb-3.5 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end">
           <button
             type="button"
             onClick={onCerrar}
-            className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            className="min-h-[44px] md:min-h-0 px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
           >
             Cerrar
           </button>

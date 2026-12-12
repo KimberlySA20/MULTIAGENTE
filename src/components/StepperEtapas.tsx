@@ -1,5 +1,5 @@
-import React from 'react';
-import { Sun, Moon, LogOut } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Sun, Moon, LogOut, Bell } from 'lucide-react';
 import { NotificacionesDropdown, type ItemNotificacion } from './Common/NotificacionesDropdown';
 import { useEmprendimiento } from '../context/EmprendimientoContext';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,18 @@ interface StepperEtapasProps {
 export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggleDarkMode }) => {
   const { estado } = useEmprendimiento();
   const { usuario, cerrarSesion } = useAuth();
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuMovilAbierto(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const notificaciones: ItemNotificacion[] = [];
   if (estado?.notaMentor) {
@@ -42,10 +54,10 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
 
   return (
     <header className="w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div className="max-w-[1280px] w-full mx-auto px-3 sm:px-6 h-14 md:h-auto md:py-3 flex items-center justify-between gap-2 sm:gap-3">
         {/* Lado izquierdo: Isotipo con paleta Executive Precision */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#4B7F84] text-[#10D8E4] flex items-center justify-center shadow-xs">
+        <div className="flex items-center gap-2.5 whitespace-nowrap">
+          <div className="w-8 h-8 rounded-lg bg-[#4B7F84] text-[#10D8E4] flex items-center justify-center shadow-xs shrink-0">
             {/* Ícono de gráfica ascendente */}
             <svg
               className="w-5 h-5"
@@ -62,17 +74,17 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
               />
             </svg>
           </div>
-          <h1 className="text-base sm:text-[17px] font-bold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-sm sm:text-[17px] font-bold text-slate-900 dark:text-white tracking-tight">
             Plataforma Emprendedores
           </h1>
         </div>
 
         {/* Lado derecho: Rótulo Vista: Emprendedor, toggle sol/luna y botón avatar redondo */}
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3.5 text-xs sm:text-sm">
+        <div className="flex items-center gap-2 sm:gap-3.5 text-xs sm:text-sm">
 
           {/* Rótulo de vista del usuario */}
-          <div className="text-slate-500 dark:text-slate-400 text-xs sm:text-[13.5px]">
-            Vista: <span className="text-slate-700 dark:text-slate-200 font-medium">Emprendedor</span>
+          <div className="hidden min-[400px]:inline-flex text-slate-500 dark:text-slate-400 text-xs sm:text-[13.5px]">
+            Vista: <span className="text-slate-700 dark:text-slate-200 font-medium ml-1">Emprendedor</span>
           </div>
 
           {/* Selector accesible de tema claro/oscuro con interruptor visual */}
@@ -96,27 +108,65 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
             )}
           </button>
 
-          {/* Notificaciones */}
-          <NotificacionesDropdown items={notificaciones} />
+          {/* Notificaciones (escritorio) */}
+          <div className="hidden md:block">
+            <NotificacionesDropdown items={notificaciones} />
+          </div>
 
-          {/* Avatar circular en tono Secondary #4B7F84 de Executive Precision */}
-          <div
-            className="w-8 h-8 rounded-full bg-[#4B7F84] hover:bg-[#3D686C] text-white flex items-center justify-center shadow-xs cursor-pointer transition-colors"
-            title="Perfil del emprendedor"
-            aria-label="Perfil de usuario"
-          >
-            <svg
-              className="w-4.5 h-4.5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              xmlns="http://www.w3.org/2000/svg"
+          {/* Avatar circular + menú móvil */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuMovilAbierto((prev) => !prev)}
+              className="min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center rounded-full md:pointer-events-none"
+              title="Perfil del emprendedor"
+              aria-label="Perfil de usuario"
             >
-              <path
-                fillRule="evenodd"
-                d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                clipRule="evenodd"
-              />
-            </svg>
+              <div className="w-8 h-8 rounded-full bg-[#4B7F84] hover:bg-[#3D686C] text-white flex items-center justify-center shadow-xs transition-colors">
+                <svg
+                  className="w-4.5 h-4.5"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+            </button>
+
+            {menuMovilAbierto && (
+              <div className="md:hidden absolute right-0 top-12 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl z-50 p-2 space-y-1">
+                <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                    {usuario?.nombreCompleto || 'Emprendedor'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                    <Bell className="w-3 h-3" />
+                    {notificaciones.length} {notificaciones.length === 1 ? 'notificación' : 'notificaciones'}
+                  </p>
+                </div>
+                {notificaciones.map((n) => (
+                  <div key={n.id} className="px-3 py-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    <p className="font-semibold">{n.titulo}</p>
+                    <p className="text-slate-400 line-clamp-2">{n.detalle}</p>
+                  </div>
+                ))}
+                {usuario && (
+                  <button
+                    type="button"
+                    onClick={cerrarSesion}
+                    className="w-full min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Cerrar sesión
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {usuario && (
@@ -125,7 +175,7 @@ export const StepperEtapas: React.FC<StepperEtapasProps> = ({ isDarkMode, toggle
               onClick={cerrarSesion}
               title={`Cerrar sesión (${usuario.nombreCompleto})`}
               aria-label="Cerrar sesión"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Salir</span>

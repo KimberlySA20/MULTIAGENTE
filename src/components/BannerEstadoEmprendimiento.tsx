@@ -57,9 +57,9 @@ export const BannerEstadoEmprendimiento: React.FC = () => {
       aria-label="Resumen del estado actual del emprendimiento"
       className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-3 pb-2"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="flex overflow-x-auto touch-pan-x overscroll-x-contain gap-2.5 pb-1.5 snap-x md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-3.5 md:overflow-visible md:pb-0">
         {/* Tarjeta 1: CONFIRMADO */}
-        <div className="bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
+        <div className="min-w-[230px] shrink-0 snap-start md:min-w-0 bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-2.5 md:p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
           <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 text-[#4B7F84] dark:text-[#76A8AC] flex items-center justify-center shrink-0 shadow-2xs border border-[#4B7F84]/20 dark:border-slate-700/60">
             <CheckCircle2 className="w-5 h-5" />
           </div>
@@ -77,7 +77,7 @@ export const BannerEstadoEmprendimiento: React.FC = () => {
         </div>
 
         {/* Tarjeta 2: ÚLTIMO CAMBIO */}
-        <div className="bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
+        <div className="min-w-[230px] shrink-0 snap-start md:min-w-0 bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-2.5 md:p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
           <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 text-[#4B7F84] dark:text-[#76A8AC] flex items-center justify-center shrink-0 shadow-2xs border border-[#4B7F84]/20 dark:border-slate-700/60">
             <Clock className="w-5 h-5" />
           </div>
@@ -95,7 +95,7 @@ export const BannerEstadoEmprendimiento: React.FC = () => {
         </div>
 
         {/* Tarjeta 3: REVISIÓN DEL MENTOR */}
-        <div className="bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
+        <div className="min-w-[230px] shrink-0 snap-start md:min-w-0 bg-[#F2F7F7] dark:bg-slate-900/90 border border-[#4B7F84]/20 dark:border-slate-800 rounded-2xl p-2.5 md:p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors">
           <div className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 text-[#4B7F84] dark:text-[#76A8AC] flex items-center justify-center shrink-0 shadow-2xs border border-[#4B7F84]/20 dark:border-slate-700/60">
             {/* Ícono de mentor */}
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -121,7 +121,7 @@ export const BannerEstadoEmprendimiento: React.FC = () => {
         </div>
 
         {/* Tarjeta 4: PRÓXIMA ACCIÓN con fondo suave y botón en #4B7F84 con flecha blanca */}
-        <div className="bg-[#EBF5F6] dark:bg-[#4B7F84]/20 border border-[#4B7F84]/35 dark:border-[#4B7F84]/40 rounded-2xl p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors">
+        <div className="min-w-[230px] shrink-0 snap-start md:min-w-0 bg-[#EBF5F6] dark:bg-[#4B7F84]/20 border border-[#4B7F84]/35 dark:border-[#4B7F84]/40 rounded-2xl p-2.5 md:p-3.5 flex items-center gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors">
           <div className="w-9 h-9 rounded-xl bg-[#4B7F84] text-white flex items-center justify-center shrink-0 shadow-xs">
             <ArrowRight className="w-5 h-5 text-white" />
           </div>

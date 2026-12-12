@@ -85,7 +85,7 @@ export const TarjetaCasoMentor: React.FC<TarjetaCasoMentorProps> = ({ caso }) =>
         <button
           type="button"
           onClick={() => navigate(`/mentor/emprendimiento/${caso.id}`)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
         >
           Abrir
           <ArrowRight className="w-3.5 h-3.5" />
