@@ -214,7 +214,7 @@ export class HttpEmprendimientoService implements IEmprendimientoService {
     return this.postWebhook<{ sugerencia_id: string; nuevo_estado: string }>(
       CONFIG.WEBHOOK_DECIDIR_SUGERENCIA_URL,
       'VITE_WEBHOOK_DECIDIR_SUGERENCIA_URL',
-      payload
+      { message: JSON.stringify(payload) }
     );
   }
 
