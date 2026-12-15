@@ -5,10 +5,13 @@ import { Sparkles, Check, X } from 'lucide-react';
 export const TarjetaSugerencia: React.FC = () => {
   const { estado, decidirSugerencia } = useEmprendimiento();
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
+  const [indiceActivo, setIndiceActivo] = useState<number>(0);
 
   if (!estado) return null;
 
   const sugerencias = estado.sugerencias || [];
+  const indiceSeguro = Math.min(indiceActivo, Math.max(sugerencias.length - 1, 0));
+  const sug = sugerencias[indiceSeguro];
 
   const handleDecidir = async (id: string, decision: 'aceptar' | 'descartar') => {
     setProcesandoId(id);
@@ -27,17 +30,37 @@ export const TarjetaSugerencia: React.FC = () => {
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {sugerencias.map((sug) => {
-        const esPendiente = sug.estado === 'pendiente';
+  const esPendiente = sug.estado === 'pendiente';
 
-        return (
-          <article
-            key={sug.id}
-            aria-label="Sugerencia de la IA"
-            className="bg-[#FFFBEB] dark:bg-[#2A2110] border border-[#FDE68A] dark:border-[#5C4A1A] rounded-[16px] p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_rgba(15,23,42,0.04)] transition-colors"
-          >
+  return (
+    <div className="space-y-3">
+      {sugerencias.length > 1 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {sugerencias.map((item, idx) => {
+            const activo = idx === indiceSeguro;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setIndiceActivo(idx)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors shrink-0 cursor-pointer ${
+                  activo
+                    ? 'bg-amber-600 border-amber-600 text-white'
+                    : 'bg-white dark:bg-slate-900 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                }`}
+              >
+                Sugerencia {idx + 1}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <article
+        key={sug.id}
+        aria-label="Sugerencia de la IA"
+        className="bg-[#FFFBEB] dark:bg-[#2A2110] border border-[#FDE68A] dark:border-[#5C4A1A] rounded-[16px] p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_rgba(15,23,42,0.04)] transition-colors"
+      >
             {/* Encabezado: círculo numérico 3 + icono de destello + Sugerencia de la IA + Insignia No comprobada */}
             <div className="flex items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-3">
@@ -107,9 +130,7 @@ export const TarjetaSugerencia: React.FC = () => {
                 Decisión registrada. Se sincroniza con el diagnóstico consolidado.
               </p>
             )}
-          </article>
-        );
-      })}
+      </article>
     </div>
   );
 };
