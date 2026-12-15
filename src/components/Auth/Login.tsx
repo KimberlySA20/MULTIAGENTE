@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
-import { ShieldCheck, Sparkles, UserCheck, ArrowRight, Sun, Moon, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Sparkles, Sun, Moon, AlertCircle } from 'lucide-react';
 
 interface LoginProps {
   isDarkMode: boolean;
@@ -14,7 +14,6 @@ export const Login: React.FC<LoginProps> = ({ isDarkMode, toggleDarkMode }) => {
     cargando,
     error,
     iniciarSesionConGoogle,
-    iniciarModoDemo,
     limpiarError,
   } = useAuth();
 
@@ -114,41 +113,6 @@ export const Login: React.FC<LoginProps> = ({ isDarkMode, toggleDarkMode }) => {
               </svg>
               <span>{iniciandoOAuth ? 'Conectando con Google...' : 'Continuar con Google'}</span>
             </button>
-          </div>
-
-          {/* Separador con leyenda */}
-          <div className="relative my-7">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white dark:bg-slate-900 px-3 text-slate-400 font-medium tracking-wider">
-                Entornos de Prueba
-              </span>
-            </div>
-          </div>
-
-          {/* Acceso Rápido Demo (útil si aún no configuran las credenciales en .env) */}
-          <div className="space-y-2.5">
-            <p className="text-xs text-slate-500 dark:text-slate-400 text-center mb-3">
-              ¿Querés probar las vistas directamente sin configurar Supabase?
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                onClick={() => iniciarModoDemo('mentor')}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 font-semibold text-xs hover:bg-blue-100/60 dark:hover:bg-blue-900/40 transition-colors"
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                Rol Mentor
-              </button>
-              <button
-                onClick={() => iniciarModoDemo('emprendedor')}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-teal-200 dark:border-teal-900/60 bg-teal-50/60 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 font-semibold text-xs hover:bg-teal-100/60 dark:hover:bg-teal-900/40 transition-colors"
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-                Rol Emprendedor
-              </button>
-            </div>
           </div>
 
           <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">

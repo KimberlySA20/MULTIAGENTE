@@ -3,7 +3,6 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type {
   EtapaFiltro,
   EstadoFiltro,
-  OrdenFiltro,
   FiltrosCartera,
 } from '../../utils/filtrarCasosMentor';
 
@@ -86,17 +85,6 @@ export const BarraFiltrosCartera: React.FC<BarraFiltrosCarteraProps> = ({ filtro
               <option value="listo_revisar">Listo para revisar</option>
               <option value="sin_novedades">Sin novedades</option>
             </select>
-
-            <select
-              aria-label="Ordenar emprendimientos"
-              value={filtros.ordenar}
-              onChange={(e) => onChange({ ...filtros, ordenar: e.target.value as OrdenFiltro })}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/40"
-            >
-              <option value="mayor_score">Ordenar: Mayor score</option>
-              <option value="mas_cambios">Más cambios sin revisar</option>
-              <option value="nombre">Nombre</option>
-            </select>
           </div>
         </div>
       </div>
@@ -162,21 +150,6 @@ export const BarraFiltrosCartera: React.FC<BarraFiltrosCarteraProps> = ({ filtro
                   <option value="con_cambios">Con cambios sin revisar</option>
                   <option value="listo_revisar">Listo para revisar</option>
                   <option value="sin_novedades">Sin novedades</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                  Ordenar por
-                </label>
-                <select
-                  value={filtros.ordenar}
-                  onChange={(e) => onChange({ ...filtros, ordenar: e.target.value as OrdenFiltro })}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100"
-                >
-                  <option value="mayor_score">Mayor score</option>
-                  <option value="mas_cambios">Más cambios sin revisar</option>
-                  <option value="nombre">Nombre</option>
                 </select>
               </div>
             </div>
