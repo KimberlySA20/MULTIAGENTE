@@ -95,12 +95,12 @@ export const TarjetaSugerencia: React.FC = () => {
 
             {/* Hipótesis Lean como blockquote limpio con barra vertical en tono Tertiary #FFC043 */}
             <blockquote className="border-l-4 border-[#FFC043] pl-4 py-1 mb-4 text-[14.5px] text-amber-950 dark:text-[#FEF3C7] leading-[1.6]">
-              Creemos que <strong>hacer preventas o anticipos antes de desarrollar software</strong> resolverá <strong>la falta de flujo de caja</strong> para <strong>PyMEs comerciales</strong>, y lo sabremos porque <strong>el 30% de los clientes potenciales</strong> aceptará anticipar <strong>el 50% de la orden</strong>.
+              {sug.hipotesis}
             </blockquote>
 
             {/* Texto de la propuesta */}
             <p className="text-[15px] text-slate-800 dark:text-slate-200 leading-[1.55] mb-5">
-              Evaluá hacer <strong>preventas o anticipos</strong> antes de desarrollar software. Esto permitiría comprobar la demanda real con riesgo mínimo.
+              {sug.solucionPropuesta}
             </p>
 
             {/* Acciones: Aceptar y Descartar con foco en Executive Precision */}
